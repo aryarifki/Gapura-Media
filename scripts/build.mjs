@@ -45,6 +45,21 @@ export function build({ quiet = false } = {}) {
   mkdirSync(distDir, { recursive: true })
 
   const articles = loadArticles()
+
+  // Sampul lokal: artikel dapat membawa data WebP (base64) pada cover.data_webp.
+  // Tulis sebagai berkas nyata dist/img/<slug>.webp agar gambar tampil dari domain
+  // situs sendiri (GitHub Pages) dan tidak bergantung pada tunnel server Gapura.
+  let imgCount = 0
+  for (const article of articles) {
+    const b64 = article.cover?.data_webp
+    if (!b64) continue
+    const imgDir = join(distDir, 'img')
+    mkdirSync(imgDir, { recursive: true })
+    writeFileSync(join(imgDir, `${article.slug}.webp`), Buffer.from(b64, 'base64'))
+    imgCount++
+  }
+  if (!quiet && imgCount) console.log(`✓ img/ (${imgCount} sampul lokal)`)
+
   const shared = { site: siteData.site, socials: siteData.socials }
   const featured = articles[0] || null
   const rest = articles.slice(1)

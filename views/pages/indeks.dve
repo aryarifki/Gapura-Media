@@ -1,0 +1,74 @@
+{{< layouts/main.dve}}
+{{#block title}}Indeks Artikel — {{ site.name }}{{/block}}
+{{#block body}}
+
+<section class="container indeks-page">
+  <p class="kicker">Arsip Lengkap</p>
+  <h1 class="archive-title">Indeks Artikel</h1>
+  <p class="archive-sub">{{ totalCount }} artikel terbit. Cari berdasarkan kata kunci, telusuri per desk, atau per bulan — tanpa perlu menggulir seluruh katalog.</p>
+
+  <div class="index-search">
+    <label class="index-search-label" for="index-q">Cari artikel</label>
+    <input id="index-q" class="index-search-input" type="search" placeholder="Ketik kata kunci judul, misalnya: CPNS, MBG, IHSG…" autocomplete="off">
+    <p class="index-search-meta"><span id="index-count">{{ totalCount }}</span> artikel ditampilkan</p>
+  </div>
+
+  <div class="section-head"><h2>Per Desk</h2></div>
+  <div class="index-desks">
+    {{#each desks as d~}}
+    <a class="index-desk-card" href="/desk/{{ d.slug }}/">
+      <span class="index-desk-name">{{ d.name }}</span>
+      <span class="index-desk-count">{{ d.count }} artikel</span>
+    </a>
+    {{~/each}}
+  </div>
+
+  <div class="section-head"><h2>Per Bulan</h2></div>
+  <p id="index-noresult" class="index-noresult" hidden>Tidak ada artikel yang cocok dengan pencarian itu. Coba kata kunci lain.</p>
+  {{#each months as m~}}
+  <section class="index-month">
+    <h3 class="index-month-title">{{ m.label }} <span class="index-month-count">({{ m.count }} artikel)</span></h3>
+    <ul class="index-list">
+      {{#each m.articles as a~}}
+      <li class="index-item">
+        <a href="/artikel/{{ a.slug }}/">{{ a.headline }}</a>
+        <span class="index-item-meta">{{ a.desk }} · {{ a.date_label }}</span>
+      </li>
+      {{~/each}}
+    </ul>
+  </section>
+  {{~/each}}
+</section>
+
+<script>
+(function () {
+  var input = document.getElementById('index-q');
+  var countEl = document.getElementById('index-count');
+  var noResult = document.getElementById('index-noresult');
+  var items = Array.prototype.slice.call(document.querySelectorAll('.index-item'));
+  var groups = Array.prototype.slice.call(document.querySelectorAll('.index-month'));
+  var total = items.length;
+  input.addEventListener('input', function () {
+    var q = input.value.trim().toLowerCase();
+    var visible = 0;
+    items.forEach(function (item) {
+      var show = !q || item.textContent.toLowerCase().indexOf(q) !== -1;
+      item.style.display = show ? '' : 'none';
+      if (show) visible++;
+    });
+    groups.forEach(function (group) {
+      var any = false;
+      group.querySelectorAll('.index-item').forEach(function (item) {
+        if (item.style.display !== 'none') any = true;
+      });
+      group.style.display = any ? '' : 'none';
+    });
+    countEl.textContent = q ? visible : total;
+    noResult.hidden = visible !== 0;
+  });
+})();
+</script>
+
+{{/block}}
+
+{{/}}

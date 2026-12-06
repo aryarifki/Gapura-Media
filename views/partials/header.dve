@@ -12,9 +12,10 @@
   <nav class="desk-nav" aria-label="Navigasi desk">
     <div class="container desk-nav-inner">
       <a class="desk-link" href="/">Beranda</a>
-      {{#each site.desks as d~}}
-      <a class="desk-link" href="/#desk-{{ d }}">{{ d }}</a>
+      {{#each desks as d~}}
+      <a class="desk-link" href="/desk/{{ d.slug }}/">{{ d.name }}</a>
       {{~/each}}
+      <a class="desk-link" href="/indeks/">Indeks</a>
     </div>
   </nav>
 </header>

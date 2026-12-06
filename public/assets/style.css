@@ -342,6 +342,82 @@ img { max-width: 100%; display: block; }
 .privacy-callout p { font-size: 16px; line-height: 1.7; }
 .privacy-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 40px; }
 
+/* ---------- Halaman arsip (paginasi + desk) ---------- */
+.archive-page { padding-top: 30px; padding-bottom: 8px; }
+.archive-title {
+  margin: 10px 0 10px;
+  font-size: clamp(28px, 3.6vw, 38px);
+  font-weight: 800; letter-spacing: -0.022em; line-height: 1.15;
+  color: var(--ink);
+}
+.archive-sub { margin: 0 0 8px; color: var(--muted); font-size: 16px; }
+.archive-alt { margin: 26px 0 8px; color: var(--muted); font-size: 15px; }
+.more-link { margin: 20px 0 4px; font-weight: 700; font-size: 15.5px; }
+.pagination {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  margin: 30px 0 6px; padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+.page-btn {
+  display: inline-block; padding: 8px 14px;
+  border: 1px solid var(--line);
+  font-size: 14.5px; font-weight: 600; color: var(--ink);
+  background: var(--bg);
+}
+.page-btn:hover { border-color: var(--teal); color: var(--teal-dark); text-decoration: none; }
+.page-current { background: var(--teal); border-color: var(--teal); color: #ffffff; }
+
+/* ---------- Pita jelajahi arsip (beranda) ---------- */
+.explore-band { padding-top: 38px; }
+.explore-lead { margin: 0 0 20px; color: var(--muted); font-size: 16px; max-width: 46em; }
+.explore-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+
+/* ---------- Indeks artikel ---------- */
+.indeks-page { padding-top: 30px; padding-bottom: 8px; }
+.index-search {
+  background: var(--paper);
+  border-top: 3px solid var(--teal);
+  padding: 22px 24px 16px; margin: 24px 0 34px;
+}
+.index-search-label {
+  display: block; font-family: var(--display); font-weight: 400;
+  font-size: 15px; letter-spacing: 0.02em; color: var(--ink); margin-bottom: 12px;
+}
+.index-search-input {
+  width: 100%; padding: 12px 14px;
+  font: inherit; font-size: 16px; color: var(--ink);
+  background: #ffffff; border: 1px solid var(--line);
+}
+.index-search-input:focus { outline: 2px solid var(--teal); outline-offset: 1px; border-color: var(--teal); }
+.index-search-meta { margin: 10px 0 0; font-size: 13.5px; color: var(--faint); }
+.index-desks {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px; margin-bottom: 36px;
+}
+.index-desk-card {
+  display: flex; flex-direction: column; gap: 3px;
+  border: 1px solid var(--line); border-top: 3px solid var(--teal);
+  padding: 14px 16px; color: var(--ink); background: var(--bg);
+}
+.index-desk-card:hover { text-decoration: none; border-color: var(--teal); }
+.index-desk-name { font-weight: 800; font-size: 16.5px; letter-spacing: -0.01em; }
+.index-desk-count { font-size: 13px; color: var(--faint); }
+.index-month { margin-bottom: 30px; }
+.index-month-title {
+  margin: 0 0 6px; font-size: 19px; font-weight: 800;
+  letter-spacing: -0.015em; color: var(--ink);
+}
+.index-month-count { font-size: 13.5px; font-weight: 500; color: var(--faint); }
+.index-list { list-style: none; margin: 0; padding: 0; }
+.index-item {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px;
+  padding: 9px 0; border-top: 1px solid var(--line-soft);
+}
+.index-item a { font-weight: 600; font-size: 15.5px; color: var(--ink-2); line-height: 1.45; }
+.index-item a:hover { color: var(--teal-dark); }
+.index-item-meta { font-size: 12.5px; color: var(--faint); white-space: nowrap; }
+.index-noresult { color: var(--muted); font-size: 15.5px; margin: 0 0 20px; }
+
 /* ---------- Responsif ---------- */
 @media (max-width: 960px) {
   .front-grid, .article-more { grid-template-columns: 1fr; }

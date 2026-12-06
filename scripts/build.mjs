@@ -35,6 +35,52 @@ const articlePage = dve.compile(readFileSync(join(viewsDir, 'pages', 'article.dv
 dve.validate(articlePage, 'article')
 const privacyPage = dve.compile(readFileSync(join(viewsDir, 'pages', 'privacy.dve'), 'utf8'), 'privacy')
 dve.validate(privacyPage, 'privacy')
+const archivePage = dve.compile(readFileSync(join(viewsDir, 'pages', 'archive.dve'), 'utf8'), 'archive')
+dve.validate(archivePage, 'archive')
+const indeksPage = dve.compile(readFileSync(join(viewsDir, 'pages', 'indeks.dve'), 'utf8'), 'indeks')
+dve.validate(indeksPage, 'indeks')
+
+const PAGE_SIZE = 12
+const HOME_LATEST = 12
+
+const deskSlug = (name) => String(name).toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '')
+  .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+
+// Daftar desk diturunkan dari artikel yang benar-benar ada (urutan mengikuti
+// site.desks, desk lain seperti "Nasional" menyusul alfabetis) agar navigasi,
+// halaman desk, dan indeks selalu sinkron dengan data — termasuk artikel baru
+// dari alur add-article.mjs.
+export function computeDesks(articles, preferredOrder = []) {
+  const byName = new Map()
+  for (const a of articles) {
+    if (!a.desk) continue
+    if (!byName.has(a.desk)) byName.set(a.desk, [])
+    byName.get(a.desk).push(a)
+  }
+  const orderOf = (name) => {
+    const i = preferredOrder.indexOf(name)
+    return i >= 0 ? i : preferredOrder.length + 1
+  }
+  return [...byName.entries()]
+    .map(([name, items]) => ({ name, slug: deskSlug(name), count: items.length, articles: items }))
+    .sort((x, y) => orderOf(x.name) - orderOf(y.name) || x.name.localeCompare(y.name))
+}
+
+// Kelompok artikel per bulan (Asia/Jakarta), terbaru dulu — artikel sudah
+// terurut menurun berdasarkan published_at sehingga urutan grup mengikuti.
+export function computeMonths(articles) {
+  const keyFmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit' })
+  const labelFmt = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', month: 'long', year: 'numeric' })
+  const groups = new Map()
+  for (const a of articles) {
+    const d = new Date(a.published_at)
+    if (Number.isNaN(d.getTime())) continue
+    const key = keyFmt.format(d)
+    if (!groups.has(key)) groups.set(key, { key, label: labelFmt.format(d), articles: [] })
+    groups.get(key).articles.push(a)
+  }
+  return [...groups.values()].map((g) => ({ ...g, count: g.articles.length }))
+}
 
 function escXml(s) {
   return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -60,23 +106,95 @@ export function build({ quiet = false } = {}) {
   }
   if (!quiet && imgCount) console.log(`✓ img/ (${imgCount} sampul lokal)`)
 
-  const shared = { site: siteData.site, socials: siteData.socials }
+  const desks = computeDesks(articles, siteData.site.desks || [])
+  const months = computeMonths(articles)
+  const shared = { site: siteData.site, socials: siteData.socials, desks }
   const featured = articles[0] || null
-  const rest = articles.slice(1)
+  const latest = articles.slice(1, 1 + HOME_LATEST)
+  const totalPages = Math.max(1, Math.ceil(articles.length / PAGE_SIZE))
 
-  // Beranda
+  // Beranda: cerita utama + daftar terbaru terbatas. Seluruh katalog hidup di
+  // /halaman/N/, /desk/<slug>/, dan /indeks/ — beranda tidak lagi tanpa ujung.
   const homeHtml = dve.render(home, {
     ...shared,
     articles,
     featured,
-    rest,
+    latest,
+    totalCount: articles.length,
+    totalPages,
     pageDescription: siteData.site.description,
     canonical: `${siteData.site.url}/`,
     ogImage: featured?.cover?.src || '',
     ogType: 'website'
   }, 'home:id')
   writeFileSync(join(distDir, 'index.html'), homeHtml)
-  if (!quiet) console.log(`✓ index.html (${articles.length} artikel)`)
+  if (!quiet) console.log(`✓ index.html (utama + ${latest.length} terbaru dari ${articles.length} artikel)`)
+
+  // Paginasi seluruh aliran artikel: /halaman/1/ … /halaman/N/
+  for (let p = 1; p <= totalPages; p++) {
+    const items = articles.slice((p - 1) * PAGE_SIZE, p * PAGE_SIZE)
+    const pages = Array.from({ length: totalPages }, (_, i) => ({
+      n: i + 1,
+      url: `/halaman/${i + 1}/`,
+      current: i + 1 === p
+    }))
+    const html = dve.render(archivePage, {
+      ...shared,
+      pageTitle: `Semua Berita — Halaman ${p}`,
+      pageKicker: 'Arsip Berita',
+      pageSub: `Halaman ${p} dari ${totalPages} · ${articles.length} artikel terbit, terbaru lebih dulu.`,
+      items,
+      pagination: {
+        pages,
+        prev: p > 1 ? `/halaman/${p - 1}/` : null,
+        next: p < totalPages ? `/halaman/${p + 1}/` : null
+      },
+      pageDescription: `Semua berita Gapura Media, halaman ${p} dari ${totalPages} — politik, ekonomi, bursa, hukum, sosial, dan lingkungan.`,
+      canonical: `${siteData.site.url}/halaman/${p}/`,
+      ogImage: '',
+      ogType: 'website'
+    }, `halaman:${p}`)
+    const dir = join(distDir, 'halaman', String(p))
+    mkdirSync(dir, { recursive: true })
+    writeFileSync(join(dir, 'index.html'), html)
+  }
+  if (!quiet) console.log(`✓ halaman/ (paginasi ${totalPages} halaman × ${PAGE_SIZE})`)
+
+  // Halaman per desk: /desk/<slug>/
+  for (const d of desks) {
+    const html = dve.render(archivePage, {
+      ...shared,
+      pageTitle: `Desk ${d.name}`,
+      pageKicker: 'Desk Berita',
+      pageSub: `${d.count} artikel di desk ${d.name}, terbaru lebih dulu.`,
+      items: d.articles,
+      pagination: null,
+      pageDescription: `Berita desk ${d.name} dari Gapura Media — ${d.count} artikel terbit dengan konteks dan sumber terverifikasi.`,
+      canonical: `${siteData.site.url}/desk/${d.slug}/`,
+      ogImage: '',
+      ogType: 'website'
+    }, `desk:${d.slug}`)
+    const dir = join(distDir, 'desk', d.slug)
+    mkdirSync(dir, { recursive: true })
+    writeFileSync(join(dir, 'index.html'), html)
+  }
+  if (!quiet) console.log(`✓ desk/ (${desks.length} desk: ${desks.map((d) => d.name).join(', ')})`)
+
+  // Indeks artikel: /indeks/ — per desk + per bulan + pencarian klien.
+  const indeksHtml = dve.render(indeksPage, {
+    ...shared,
+    months,
+    totalCount: articles.length,
+    pageDescription: 'Indeks lengkap artikel Gapura Media — cari dan telusuri semua berita per desk dan per bulan.',
+    canonical: `${siteData.site.url}/indeks/`,
+    ogImage: '',
+    ogType: 'website'
+  }, 'indeks:id')
+  const indeksDir = join(distDir, 'indeks')
+  mkdirSync(indeksDir, { recursive: true })
+  writeFileSync(join(indeksDir, 'index.html'), indeksHtml)
+  if (!quiet) console.log(`✓ indeks/ (${months.length} bulan, ${articles.length} artikel)`)
+
 
   // Halaman artikel
   for (const article of articles) {
@@ -109,8 +227,15 @@ export function build({ quiet = false } = {}) {
   writeFileSync(join(privacyDir, 'index.html'), privacyHtml)
   if (!quiet) console.log('✓ privacy/')
 
-  // Sitemap
-  const urls = [`${siteData.site.url}/`, `${siteData.site.url}/privacy/`, ...articles.map((a) => `${siteData.site.url}/artikel/${a.slug}/`)]
+  // Sitemap: beranda, indeks, paginasi, desk, privasi, dan semua artikel.
+  const urls = [
+    `${siteData.site.url}/`,
+    `${siteData.site.url}/indeks/`,
+    ...Array.from({ length: totalPages }, (_, i) => `${siteData.site.url}/halaman/${i + 1}/`),
+    ...desks.map((d) => `${siteData.site.url}/desk/${d.slug}/`),
+    `${siteData.site.url}/privacy/`,
+    ...articles.map((a) => `${siteData.site.url}/artikel/${a.slug}/`)
+  ]
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${escXml(u)}</loc></url>`).join('\n')}\n</urlset>\n`
   writeFileSync(join(distDir, 'sitemap.xml'), sitemap)
 

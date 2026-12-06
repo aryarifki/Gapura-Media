@@ -8,6 +8,11 @@
       <p class="footer-desc">{{ site.description }}</p>
     </div>
     <nav class="footer-links" aria-label="Tautan footer">
+      <a href="/indeks/">Indeks Artikel</a>
+      <a href="/halaman/1/">Semua Berita</a>
+      {{#each desks as d~}}
+      <a href="/desk/{{ d.slug }}/">Desk {{ d.name }}</a>
+      {{~/each}}
       <a href="{{ socials.instagram }}" target="_blank" rel="noopener">Instagram @gapuramedia</a>
       <a href="{{ socials.facebook }}" target="_blank" rel="noopener">Facebook Gapura Media</a>
       <a href="/feed.xml">RSS</a>

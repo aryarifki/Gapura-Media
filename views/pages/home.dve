@@ -20,7 +20,7 @@
   <section class="front-main" aria-label="Berita terbaru">
     <div class="section-head"><h2>Berita Terbaru</h2></div>
     <div class="story-list">
-      {{#each rest as a~}}
+      {{#each latest as a~}}
       <article class="story-row">
         <a class="story-row-media" href="/artikel/{{ a.slug }}/">
           <img src="{{ a.cover.src }}" alt="{{ a.cover.alt }}" loading="lazy">
@@ -34,6 +34,7 @@
       </article>
       {{~/each}}
     </div>
+    <p class="more-link"><a href="/halaman/1/">Lihat semua {{ totalCount }} berita →</a></p>
   </section>
 
   <aside class="front-rail" aria-label="Paling banyak dibaca">
@@ -54,27 +55,22 @@
   </aside>
 </div>
 
-{{#each site.desks as d~}}
-<section class="container desk-block" id="desk-{{ d }}">
-  <div class="section-head"><h2>{{ d }}</h2></div>
-  <div class="desk-list">
-    {{#each articles as a~}}
-    {{#if a.desk == d}}
-    <article class="story-row">
-      <a class="story-row-media" href="/artikel/{{ a.slug }}/">
-        <img src="{{ a.cover.src }}" alt="{{ a.cover.alt }}" loading="lazy">
-      </a>
-      <div class="story-row-body">
-        <p class="kicker">{{ a.kicker }}</p>
-        <h3 class="story-row-title"><a href="/artikel/{{ a.slug }}/">{{ a.headline }}</a></h3>
-        <p class="meta-line">{{ a.date_label }}</p>
-      </div>
-    </article>
-    {{/if}}
+<section class="container explore-band">
+  <div class="section-head"><h2>Jelajahi Arsip</h2></div>
+  <p class="explore-lead">Beranda hanya menampilkan berita terbaru. Seluruh katalog bisa ditelusuri lewat indeks per desk dan per bulan, atau halaman demi halaman — tanpa menggulir tanpa ujung.</p>
+  <div class="index-desks">
+    {{#each desks as d~}}
+    <a class="index-desk-card" href="/desk/{{ d.slug }}/">
+      <span class="index-desk-name">{{ d.name }}</span>
+      <span class="index-desk-count">{{ d.count }} artikel</span>
+    </a>
     {{~/each}}
   </div>
+  <div class="explore-actions">
+    <a class="btn-solid" href="/indeks/">Buka Indeks Artikel</a>
+    <a class="btn-outline" href="/halaman/1/">Semua Berita per Halaman</a>
+  </div>
 </section>
-{{~/each}}
 
 <section class="container follow-band">
   <div class="follow-text">

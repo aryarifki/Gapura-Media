@@ -1,0 +1,41 @@
+{{< layouts/main.dve}}
+{{#block title}}{{ pageTitle }} — {{ site.name }}{{/block}}
+{{#block body}}
+
+<section class="container archive-page">
+  <p class="kicker">{{ pageKicker }}</p>
+  <h1 class="archive-title">{{ pageTitle }}</h1>
+  <p class="archive-sub">{{ pageSub }}</p>
+
+  <div class="story-list">
+    {{#each items as a~}}
+    <article class="story-row">
+      <a class="story-row-media" href="/artikel/{{ a.slug }}/">
+        <img src="{{ a.cover.src }}" alt="{{ a.cover.alt }}" loading="lazy">
+      </a>
+      <div class="story-row-body">
+        <p class="kicker">{{ a.kicker }}</p>
+        <h3 class="story-row-title"><a href="/artikel/{{ a.slug }}/">{{ a.headline }}</a></h3>
+        <p class="story-row-desc">{{ a.meta_description }}</p>
+        <p class="meta-line">{{ a.desk }} · {{ a.date_label }}</p>
+      </div>
+    </article>
+    {{~/each}}
+  </div>
+
+  {{#if pagination}}
+  <nav class="pagination" aria-label="Navigasi halaman">
+    {{#if pagination.prev}}<a class="page-btn" href="{{ pagination.prev }}">← Sebelumnya</a>{{/if}}
+    {{#each pagination.pages as p~}}
+    {{#if p.current}}<span class="page-btn page-current" aria-current="page">{{ p.n }}</span>{{else}}<a class="page-btn" href="{{ p.url }}">{{ p.n }}</a>{{/if}}
+    {{~/each}}
+    {{#if pagination.next}}<a class="page-btn" href="{{ pagination.next }}">Berikutnya →</a>{{/if}}
+  </nav>
+  {{/if}}
+
+  <p class="archive-alt">Cari artikel tertentu? Buka <a href="/indeks/">Indeks Artikel</a> — semua judul terdaftar per desk dan per bulan, lengkap dengan pencarian.</p>
+</section>
+
+{{/block}}
+
+{{/}}
